@@ -2,40 +2,43 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<title>Classifica regali live</title>
+<title>Classifica live</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&display=swap" rel="stylesheet">
 <style>
   html, body { margin: 0; background: transparent; overflow: hidden; font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif; color: #fff; }
-  .natale    { --a: #FFE9A8; --b: #F4BE5E; --glow: 255, 186, 90; --soft: #FFE2A6; --bg: rgba(20, 8, 6, .82); }
-  .supernova { --a: #A8EEFF; --b: #00D6FF; --glow: 0, 214, 255; --soft: #A8EEFF; --bg: rgba(6, 10, 28, .82); }
-  .wrap { position: absolute; inset: 0; padding: 8px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; }
-  .title { text-align: center; font-weight: 800; font-size: 15px; letter-spacing: 2px; color: var(--soft);
-           text-shadow: 0 0 10px rgba(var(--glow), .8); }
-  .row { flex: 1; min-height: 0; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-radius: 14px;
-         background: var(--bg); border: 2px solid rgba(var(--glow), .55); box-shadow: 0 0 12px rgba(var(--glow), .35);
-         transition: transform .3s; }
-  .row.pop { animation: pop .5s ease-out; }
-  @keyframes pop { 40% { transform: scale(1.06); box-shadow: 0 0 22px rgba(var(--glow), 1); } }
-  .pos { flex: 0 0 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 14px; color: #1b1205; }
-  .p1 .pos { background: linear-gradient(#FFF1B8, #F2B33D); box-shadow: 0 0 10px #F2B33D; }
-  .p2 .pos { background: linear-gradient(#F4F4F4, #A9B1BC); }
-  .p3 .pos { background: linear-gradient(#F6C9A0, #B8733A); }
-  .av { flex: 0 0 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid var(--b); background: rgba(255,255,255,.1); }
+  .natale    { --b: #F4BE5E; --glow: 255, 186, 90; --soft: #FFE2A6; --bg: rgba(20, 8, 6, .85); }
+  .supernova { --b: #00D6FF; --glow: 0, 214, 255; --soft: #A8EEFF; --bg: rgba(6, 10, 28, .85); }
+  .board { position: absolute; inset: 6px; display: flex; gap: 10px; align-items: stretch;
+           opacity: 0; transform: translateY(8px); transition: opacity .6s, transform .6s; }
+  .board.on { opacity: 1; transform: none; }
+  .label { flex: 0 0 150px; border-radius: 16px; background: linear-gradient(135deg, var(--b), #B9782A);
+           color: #1b1205; display: flex; flex-direction: column; align-items: center; justify-content: center;
+           font-weight: 800; letter-spacing: 1px; box-shadow: 0 0 14px rgba(var(--glow), .6); }
+  .label svg { width: 30px; height: 30px; margin-bottom: 4px; }
+  .label .t1 { font-size: 13px; } .label .t2 { font-size: 20px; }
+  .card { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 16px;
+          background: var(--bg); border: 2px solid rgba(var(--glow), .55); box-shadow: 0 0 10px rgba(var(--glow), .3); }
+  .card.pop { animation: pop .5s ease-out; }
+  @keyframes pop { 40% { box-shadow: 0 0 22px rgba(var(--glow), 1); } }
+  .pos { flex: 0 0 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 16px; color: #1b1205; }
+  .c1 .pos { background: linear-gradient(#FFF1B8, #F2B33D); box-shadow: 0 0 10px #F2B33D; }
+  .c2 .pos { background: linear-gradient(#F4F4F4, #A9B1BC); }
+  .c3 .pos { background: linear-gradient(#F6C9A0, #B8733A); }
+  .av { flex: 0 0 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid var(--b); }
   .info { flex: 1; min-width: 0; }
-  .name { font-weight: 800; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .coins { font-weight: 600; font-size: 14px; color: var(--soft); display: flex; align-items: center; gap: 5px; }
-  .coin { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #FFF3B0, #F2B33D 60%, #B7791F); }
-  .empty .name { color: rgba(255,255,255,.45); font-weight: 600; font-size: 14px; }
-  .debug { position: absolute; right: 4px; bottom: 2px; font-size: 10px; padding: 1px 6px; border-radius: 6px; background: rgba(0,0,0,.7); display: none; }
+  .name { font-weight: 800; font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .val { font-weight: 600; font-size: 17px; color: var(--soft); white-space: nowrap; }
+  .empty .name { color: rgba(255,255,255,.4); font-weight: 600; font-size: 17px; }
+  .debug { position: absolute; right: 4px; bottom: 0; font-size: 10px; padding: 1px 6px; border-radius: 6px; background: rgba(0,0,0,.7); display: none; z-index: 2; }
   .show-debug .debug { display: block; }
 </style>
 </head>
 <body class="natale">
-<div class="wrap" id="wrap">
-  <div class="title">TOP REGALI</div>
-  <div class="row p1" id="r0"><div class="pos">1</div><img class="av" alt=""><div class="info"><div class="name"></div><div class="coins"><span class="coin"></span><span class="n"></span></div></div></div>
-  <div class="row p2" id="r1"><div class="pos">2</div><img class="av" alt=""><div class="info"><div class="name"></div><div class="coins"><span class="coin"></span><span class="n"></span></div></div></div>
-  <div class="row p3" id="r2"><div class="pos">3</div><img class="av" alt=""><div class="info"><div class="name"></div><div class="coins"><span class="coin"></span><span class="n"></span></div></div></div>
+<div class="board" id="b-coin">
+  <div class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12"/><path d="M12 9c-2-4-6-4-6-1.5S9 9 12 9zM12 9c2-4 6-4 6-1.5S15 9 12 9z"/></svg><div class="t1">TOP</div><div class="t2">REGALI</div></div>
+</div>
+<div class="board" id="b-like">
+  <div class="label"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.5 1.2 4.4 2.6.9-1.4 2.3-2.6 4.4-2.6 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg><div class="t1">TOP</div><div class="t2">LIKE</div></div>
 </div>
 <div class="debug" id="debug"></div>
 <script>
@@ -43,42 +46,60 @@
 var q = new URLSearchParams(location.search);
 var UTENTE = (q.get("user") || "tomofficiaal").replace(/^@/, "");
 var CHIAVE = q.get("key") || "";
+var CAMBIO = (parseInt(q.get("secondi"), 10) || 8) * 1000;   // ogni quanto si alternano le due classifiche
 if (q.get("tema")) document.body.className = q.get("tema");
 if (q.get("debug")) document.body.classList.add("show-debug");
-var KEY = "classifica_regali_" + UTENTE;
-var PAUSA_NUOVA_LIVE = 3 * 60 * 60 * 1000;   // dopo 3 ore senza regali la classifica riparte da zero
+var KEY = "classifica_live_" + UTENTE;
+var PAUSA_NUOVA_LIVE = 3 * 60 * 60 * 1000;   // dopo 3 ore senza attivita' la classifica riparte da zero
+
+var tipi = ["coin", "like"];
+tipi.forEach(function (t) {
+  var b = document.getElementById("b-" + t);
+  for (var i = 1; i <= 3; i++) {
+    b.insertAdjacentHTML("beforeend", '<div class="card c' + i + '"><div class="pos">' + i + '</div><img class="av" alt=""><div class="info"><div class="name"></div><div class="val"></div></div></div>');
+  }
+});
 
 function load() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(dati)); } catch (e) {} }
 var dati = load();
-if (!dati || Date.now() - (dati.t || 0) > PAUSA_NUOVA_LIVE) dati = { t: Date.now(), u: {} };
-var serie = {};   // regali a combo: ricorda l'ultimo conteggio per non contarli due volte
-var stato = "in attesa della live", attesa = 15000, primo = "";
+if (!dati || !dati.like || Date.now() - (dati.t || 0) > PAUSA_NUOVA_LIVE) dati = { t: Date.now(), coin: {}, like: {} };
+var serie = {}, primi = { coin: "", like: "" };
+var stato = "in attesa della live", attesa = 15000;
 var fmt = function (n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); };
 
 function render() {
-  var lista = Object.keys(dati.u).map(function (k) { return dati.u[k]; })
-    .sort(function (a, b) { return b.c - a.c; }).slice(0, 3);
-  for (var i = 0; i < 3; i++) {
-    var r = document.getElementById("r" + i), p = lista[i];
-    var img = r.querySelector(".av"), name = r.querySelector(".name"), n = r.querySelector(".n");
-    if (p) {
-      r.classList.remove("empty");
-      name.textContent = p.n; n.textContent = fmt(p.c);
-      if (p.a && img.getAttribute("src") !== p.a) img.setAttribute("src", p.a);
-      img.style.display = p.a ? "block" : "none";
-      r.querySelector(".coins").style.visibility = "visible";
-    } else {
-      r.classList.add("empty");
-      name.textContent = "Libero"; img.style.display = "none";
-      r.querySelector(".coins").style.visibility = "hidden";
+  tipi.forEach(function (t) {
+    var lista = Object.keys(dati[t]).map(function (k) { return dati[t][k]; })
+      .sort(function (a, b) { return b.c - a.c; }).slice(0, 3);
+    var cards = document.getElementById("b-" + t).querySelectorAll(".card");
+    for (var i = 0; i < 3; i++) {
+      var c = cards[i], p = lista[i], img = c.querySelector(".av");
+      if (p) {
+        c.classList.remove("empty");
+        c.querySelector(".name").textContent = p.n;
+        c.querySelector(".val").textContent = fmt(p.c) + (t === "coin" ? " monete" : " like");
+        if (p.a && img.getAttribute("src") !== p.a) img.setAttribute("src", p.a);
+        img.style.display = p.a ? "block" : "none";
+      } else {
+        c.classList.add("empty");
+        c.querySelector(".name").textContent = "Libero";
+        c.querySelector(".val").textContent = "";
+        img.style.display = "none";
+      }
     }
-  }
-  if (lista[0] && lista[0].id !== primo) {
-    primo = lista[0].id; var r0 = document.getElementById("r0");
-    r0.classList.remove("pop"); void r0.offsetWidth; r0.classList.add("pop");
-  }
+    if (lista[0] && lista[0].id !== primi[t]) {
+      primi[t] = lista[0].id; cards[0].classList.remove("pop"); void cards[0].offsetWidth; cards[0].classList.add("pop");
+    }
+  });
   document.getElementById("debug").textContent = "@" + UTENTE + " · " + stato;
+}
+
+var attiva = 0;
+function alterna() {
+  document.getElementById("b-coin").classList.toggle("on", attiva === 0);
+  document.getElementById("b-like").classList.toggle("on", attiva === 1);
+  attiva = 1 - attiva;
 }
 
 function trova(o, nomi, prof) {
@@ -95,19 +116,26 @@ function avatar(u) {
   if (p && p.urls) return p.urls[0];
   return "";
 }
-
-function regalo(m) {
-  var d = m.data || m;
+function utente(d) {
   var u = d.user || trova(d, ["user"], 0) || {};
   var id = String(u.uniqueId || u.userId || u.id || trova(d, ["uniqueId", "userId"], 0) || "");
-  if (!id) return;
-  var nome = u.nickname || u.uniqueId || id;
+  return { id: id, n: u.nickname || u.uniqueId || id, a: avatar(u) };
+}
+function aggiungi(t, u, quanto) {
+  if (!u.id || !quanto) return;
+  var p = dati[t][u.id] || (dati[t][u.id] = { id: u.id, n: u.n, a: "", c: 0 });
+  p.n = u.n; p.a = u.a || p.a; p.c += quanto;
+  dati.t = Date.now(); save(); render();
+}
+
+function regalo(d) {
+  var u = utente(d);
   var valore = +trova(d, ["diamondCount", "diamond_count", "coins"], 0) || 0;
-  if (!valore) return;
+  if (!u.id || !valore) return;
   var giftId = String(trova(d, ["giftId", "gift_id"], 0) || trova(d, ["name", "giftName"], 0) || "");
   var conta = +trova(d, ["repeatCount", "repeat_count", "comboCount"], 0) || 1;
-  var tipo = +trova(d, ["giftType", "type"], 0);
-  var chiave = id + "|" + giftId, nuovi;
+  var tipo = +trova(d, ["giftType"], 0);
+  var chiave = u.id + "|" + giftId, nuovi;
   if (tipo === 1 || serie[chiave] !== undefined || conta > 1) {   // regalo a combo: conta solo la differenza
     var prima = serie[chiave] || 0;
     nuovi = conta > prima ? conta - prima : (conta < prima ? conta : 0);
@@ -115,10 +143,11 @@ function regalo(m) {
     var fine = trova(d, ["repeatEnd", "repeat_end"], 0);
     if (fine === true || fine === 1) delete serie[chiave];
   } else nuovi = conta;
-  if (!nuovi) return;
-  var p = dati.u[id] || (dati.u[id] = { id: id, n: nome, a: "", c: 0 });
-  p.n = nome; p.a = avatar(u) || p.a; p.c += valore * nuovi;
-  dati.t = Date.now(); save(); render();
+  aggiungi("coin", u, valore * nuovi);
+}
+function like(d) {
+  var u = utente(d);
+  aggiungi("like", u, +trova(d, ["likeCount", "count"], 0) || 1);
 }
 
 function connect() {
@@ -135,21 +164,28 @@ function connect() {
     var data; try { data = JSON.parse(e.data); } catch (x) { return; }
     var lista = Array.isArray(data) ? data : (data.messages || data.events || [data]);
     for (var i = 0; i < lista.length; i++) {
-      var m = lista[i], t = String(m.type || m.event || m.method || (m.common && m.common.method) || "").toLowerCase();
-      if (t.indexOf("gift") >= 0) { try { regalo(m); } catch (x) {} }
+      var m = lista[i], t = String(m.type || m.event || m.method || (m.common && m.common.method) || "").toLowerCase(), d = m.data || m;
+      try { if (t.indexOf("gift") >= 0) regalo(d); else if (t.indexOf("like") >= 0) like(d); } catch (x) {}
     }
   };
 }
 
-/* tasti: R = azzera la classifica, D = mostra lo stato del collegamento, T = test */
+/* tasti: R = azzera, D = stato del collegamento, T = test */
 document.addEventListener("keydown", function (e) {
-  if (e.key === "r" || e.key === "R") { dati = { t: Date.now(), u: {} }; save(); render(); }
+  if (e.key === "r" || e.key === "R") { dati = { t: Date.now(), coin: {}, like: {} }; save(); render(); }
   if (e.key === "d" || e.key === "D") document.body.classList.toggle("show-debug");
-  if (e.key === "t" || e.key === "T") { regalo({ type: "gift", data: { user: { uniqueId: "test" + Math.floor(Math.random() * 5), nickname: "Spettatore " + Math.floor(Math.random() * 5) }, giftDetails: { diamondCount: 99, giftType: 2 }, repeatCount: 1 } }); }
+  if (e.key === "t" || e.key === "T") {
+    var n = Math.floor(Math.random() * 5), u = { user: { uniqueId: "test" + n, nickname: "Spettatore " + n } };
+    regalo({ user: u.user, giftDetails: { diamondCount: 99, giftType: 2 }, repeatCount: 1 }); like({ user: u.user, likeCount: 15 });
+  }
 });
 
-if (q.get("demo")) { dati = { t: Date.now(), u: { a: { id: "a", n: "MarcoGamer", a: "", c: 1500 }, b: { id: "b", n: "Giuly_04", a: "", c: 620 }, c: { id: "c", n: "Valerio", a: "", c: 299 } } }; }
-render();
+if (q.get("demo")) {
+  dati = { t: Date.now(),
+    coin: { a: { id: "a", n: "MarcoGamer", a: "", c: 1500 }, b: { id: "b", n: "Giuly_04", a: "", c: 620 }, c: { id: "c", n: "Valerio", a: "", c: 299 } },
+    like: { d: { id: "d", n: "Daisy", a: "", c: 4210 }, a: { id: "a", n: "MarcoGamer", a: "", c: 2380 }, e: { id: "e", n: "kiri", a: "", c: 990 } } };
+}
+render(); alterna(); setInterval(alterna, CAMBIO);
 if (!q.get("demo")) connect();
 }
 </script>
