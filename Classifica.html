@@ -8,37 +8,39 @@
   html, body { margin: 0; background: transparent; overflow: hidden; font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif; color: #fff; }
   .natale    { --b: #F4BE5E; --glow: 255, 186, 90; --soft: #FFE2A6; --bg: rgba(20, 8, 6, .85); }
   .supernova { --b: #00D6FF; --glow: 0, 214, 255; --soft: #A8EEFF; --bg: rgba(6, 10, 28, .85); }
-  .board { position: absolute; inset: 6px; display: flex; gap: 10px; align-items: stretch;
-           opacity: 0; transform: translateY(8px); transition: opacity .6s, transform .6s; }
+  .board { position: absolute; inset: 6px; display: flex; flex-direction: column; gap: 8px;
+           opacity: 0; transform: translateX(10px); transition: opacity .6s, transform .6s; }
   .board.on { opacity: 1; transform: none; }
-  .label { flex: 0 0 150px; border-radius: 16px; background: linear-gradient(135deg, var(--b), #B9782A);
-           color: #1b1205; display: flex; flex-direction: column; align-items: center; justify-content: center;
-           font-weight: 800; letter-spacing: 1px; box-shadow: 0 0 14px rgba(var(--glow), .6); }
-  .label svg { width: 30px; height: 30px; margin-bottom: 4px; }
-  .label .t1 { font-size: 13px; } .label .t2 { font-size: 20px; }
-  .card { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 16px;
+  .label { flex: 0 0 40px; align-self: flex-end; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 20px;
+           background: linear-gradient(135deg, var(--b), #B9782A); color: #1b1205; font-weight: 800; font-size: 18px; letter-spacing: 1px;
+           box-shadow: 0 0 14px rgba(var(--glow), .6); }
+  .label svg { width: 22px; height: 22px; }
+  .label .t1 { display: none; }
+  .card { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 0 10px 0 14px; border-radius: 16px;
           background: var(--bg); border: 2px solid rgba(var(--glow), .55); box-shadow: 0 0 10px rgba(var(--glow), .3); }
   .card.pop { animation: pop .5s ease-out; }
   @keyframes pop { 40% { box-shadow: 0 0 22px rgba(var(--glow), 1); } }
-  .pos { flex: 0 0 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 16px; color: #1b1205; }
+  .info { flex: 1; min-width: 0; text-align: right; }
+  .name { font-weight: 800; font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .val { font-weight: 600; font-size: 17px; color: var(--soft); white-space: nowrap; }
+  .pic { position: relative; flex: 0 0 60px; height: 60px; order: 2; }
+  .av { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 3px solid var(--b); box-sizing: border-box; background: rgba(255,255,255,.08); display: block; }
+  .pos { position: absolute; left: -6px; bottom: -4px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+         font-weight: 800; font-size: 14px; color: #1b1205; border: 2px solid #1b1205; }
   .c1 .pos { background: linear-gradient(#FFF1B8, #F2B33D); box-shadow: 0 0 10px #F2B33D; }
   .c2 .pos { background: linear-gradient(#F4F4F4, #A9B1BC); }
   .c3 .pos { background: linear-gradient(#F6C9A0, #B8733A); }
-  .av { flex: 0 0 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid var(--b); }
-  .info { flex: 1; min-width: 0; }
-  .name { font-weight: 800; font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .val { font-weight: 600; font-size: 17px; color: var(--soft); white-space: nowrap; }
   .empty .name { color: rgba(255,255,255,.4); font-weight: 600; font-size: 17px; }
-  .debug { position: absolute; right: 4px; bottom: 0; font-size: 10px; padding: 1px 6px; border-radius: 6px; background: rgba(0,0,0,.7); display: none; z-index: 2; }
+  .debug { position: absolute; left: 4px; bottom: 0; font-size: 10px; padding: 1px 6px; border-radius: 6px; background: rgba(0,0,0,.7); display: none; z-index: 2; }
   .show-debug .debug { display: block; }
 </style>
 </head>
 <body class="natale">
 <div class="board" id="b-coin">
-  <div class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12"/><path d="M12 9c-2-4-6-4-6-1.5S9 9 12 9zM12 9c2-4 6-4 6-1.5S15 9 12 9z"/></svg><div class="t1">TOP</div><div class="t2">REGALI</div></div>
+  <div class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12"/><path d="M12 9c-2-4-6-4-6-1.5S9 9 12 9zM12 9c2-4 6-4 6-1.5S15 9 12 9z"/></svg><div class="t1">TOP</div><div class="t2">TOP REGALI</div></div>
 </div>
 <div class="board" id="b-like">
-  <div class="label"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.5 1.2 4.4 2.6.9-1.4 2.3-2.6 4.4-2.6 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg><div class="t1">TOP</div><div class="t2">LIKE</div></div>
+  <div class="label"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.5 1.2 4.4 2.6.9-1.4 2.3-2.6 4.4-2.6 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg><div class="t1">TOP</div><div class="t2">TOP LIKE</div></div>
 </div>
 <div class="debug" id="debug"></div>
 <script>
@@ -56,7 +58,7 @@ var tipi = ["coin", "like"];
 tipi.forEach(function (t) {
   var b = document.getElementById("b-" + t);
   for (var i = 1; i <= 3; i++) {
-    b.insertAdjacentHTML("beforeend", '<div class="card c' + i + '"><div class="pos">' + i + '</div><img class="av" alt=""><div class="info"><div class="name"></div><div class="val"></div></div></div>');
+    b.insertAdjacentHTML("beforeend", '<div class="card c' + i + '"><div class="info"><div class="name"></div><div class="val"></div></div><div class="pic"><img class="av" alt=""><div class="pos">' + i + '</div></div></div>');
   }
 });
 
@@ -80,12 +82,12 @@ function render() {
         c.querySelector(".name").textContent = p.n;
         c.querySelector(".val").textContent = fmt(p.c) + (t === "coin" ? " monete" : " like");
         if (p.a && img.getAttribute("src") !== p.a) img.setAttribute("src", p.a);
-        img.style.display = p.a ? "block" : "none";
+        if (!p.a) img.removeAttribute("src");
       } else {
         c.classList.add("empty");
         c.querySelector(".name").textContent = "Libero";
         c.querySelector(".val").textContent = "";
-        img.style.display = "none";
+        img.removeAttribute("src");
       }
     }
     if (lista[0] && lista[0].id !== primi[t]) {
