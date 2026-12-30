@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Classifica regali live</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: transparent; overflow: hidden; font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif; color: #fff; }
+  .natale    { --a: #FFE9A8; --b: #F4BE5E; --glow: 255, 186, 90; --soft: #FFE2A6; --bg: rgba(20, 8, 6, .82); }
+  .supernova { --a: #A8EEFF; --b: #00D6FF; --glow: 0, 214, 255; --soft: #A8EEFF; --bg: rgba(6, 10, 28, .82); }
+  .wrap { position: absolute; inset: 0; padding: 8px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; }
+  .title { text-align: center; font-weight: 800; font-size: 15px; letter-spacing: 2px; color: var(--soft);
+           text-shadow: 0 0 10px rgba(var(--glow), .8); }
+  .row { flex: 1; min-height: 0; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-radius: 14px;
+         background: var(--bg); border: 2px solid rgba(var(--glow), .55); box-shadow: 0 0 12px rgba(var(--glow), .35);
+         transition: transform .3s; }
+  .row.pop { animation: pop .5s ease-out; }
+  @keyframes pop { 40% { transform: scale(1.06); box-shadow: 0 0 22px rgba(var(--glow), 1); } }
+  .pos { flex: 0 0 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 14px; color: #1b1205; }
+  .p1 .pos { background: linear-gradient(#FFF1B8, #F2B33D); box-shadow: 0 0 10px #F2B33D; }
+  .p2 .pos { background: linear-gradient(#F4F4F4, #A9B1BC); }
+  .p3 .pos { background: linear-gradient(#F6C9A0, #B8733A); }
+  .av { flex: 0 0 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid var(--b); background: rgba(255,255,255,.1); }
+  .info { flex: 1; min-width: 0; }
+  .name { font-weight: 800; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .coins { font-weight: 600; font-size: 14px; color: var(--soft); display: flex; align-items: center; gap: 5px; }
+  .coin { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #FFF3B0, #F2B33D 60%, #B7791F); }
+  .empty .name { color: rgba(255,255,255,.45); font-weight: 600; font-size: 14px; }
+  .debug { position: absolute; right: 4px; bottom: 2px; font-size: 10px; padding: 1px 6px; border-radius: 6px; background: rgba(0,0,0,.7); display: none; }
+  .show-debug .debug { display: block; }
+</style>
+</head>
+<body class="natale">
+<div class="wrap" id="wrap">
+  <div class="title">TOP REGALI</div>
+  <div class="row p1" id="r0"><div class="pos">1</div><img class="av" alt=""><div class="info"><div class="name"></div><div class="coins"><span class="coin"></span><span class="n"></span></div></div></div>
+  <div class="row p2" id="r1"><div class="pos">2</div><img class="av" alt=""><div class="info"><div class="name"></div><div class="coins"><span class="coin"></span><span class="n"></span></div></div></div>
+  <div class="row p3" id="r2"><div class="pos">3</div><img class="av" alt=""><div class="info"><div class="name"></div><div class="coins"><span class="coin"></span><span class="n"></span></div></div></div>
+</div>
+<div class="debug" id="debug"></div>
+<script>
+{
+var q = new URLSearchParams(location.search);
+var UTENTE = (q.get("user") || "tomofficiaal").replace(/^@/, "");
+var CHIAVE = q.get("key") || "";
+if (q.get("tema")) document.body.className = q.get("tema");
+if (q.get("debug")) document.body.classList.add("show-debug");
+var KEY = "classifica_regali_" + UTENTE;
+var PAUSA_NUOVA_LIVE = 3 * 60 * 60 * 1000;   // dopo 3 ore senza regali la classifica riparte da zero
+
+function load() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(dati)); } catch (e) {} }
+var dati = load();
+if (!dati || Date.now() - (dati.t || 0) > PAUSA_NUOVA_LIVE) dati = { t: Date.now(), u: {} };
+var serie = {};   // regali a combo: ricorda l'ultimo conteggio per non contarli due volte
+var stato = "in attesa della live", attesa = 15000, primo = "";
+var fmt = function (n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); };
+
+function render() {
+  var lista = Object.keys(dati.u).map(function (k) { return dati.u[k]; })
+    .sort(function (a, b) { return b.c - a.c; }).slice(0, 3);
+  for (var i = 0; i < 3; i++) {
+    var r = document.getElementById("r" + i), p = lista[i];
+    var img = r.querySelector(".av"), name = r.querySelector(".name"), n = r.querySelector(".n");
+    if (p) {
+      r.classList.remove("empty");
+      name.textContent = p.n; n.textContent = fmt(p.c);
+      if (p.a && img.getAttribute("src") !== p.a) img.setAttribute("src", p.a);
+      img.style.display = p.a ? "block" : "none";
+      r.querySelector(".coins").style.visibility = "visible";
+    } else {
+      r.classList.add("empty");
+      name.textContent = "Libero"; img.style.display = "none";
+      r.querySelector(".coins").style.visibility = "hidden";
+    }
+  }
+  if (lista[0] && lista[0].id !== primo) {
+    primo = lista[0].id; var r0 = document.getElementById("r0");
+    r0.classList.remove("pop"); void r0.offsetWidth; r0.classList.add("pop");
+  }
+  document.getElementById("debug").textContent = "@" + UTENTE + " · " + stato;
+}
+
+function trova(o, nomi, prof) {
+  if (!o || typeof o !== "object" || prof > 5) return undefined;
+  for (var i = 0; i < nomi.length; i++) if (o[nomi[i]] !== undefined && o[nomi[i]] !== null && o[nomi[i]] !== "") return o[nomi[i]];
+  for (var k in o) if (o[k] && typeof o[k] === "object") { var r = trova(o[k], nomi, prof + 1); if (r !== undefined) return r; }
+  return undefined;
+}
+function avatar(u) {
+  var p = u && (u.profilePictureUrl || u.profilePicture || u.avatarThumb || u.avatar);
+  if (typeof p === "string") return p;
+  if (p && p.url) return Array.isArray(p.url) ? p.url[0] : p.url;
+  if (p && p.urlList) return p.urlList[0];
+  if (p && p.urls) return p.urls[0];
+  return "";
+}
+
+function regalo(m) {
+  var d = m.data || m;
+  var u = d.user || trova(d, ["user"], 0) || {};
+  var id = String(u.uniqueId || u.userId || u.id || trova(d, ["uniqueId", "userId"], 0) || "");
+  if (!id) return;
+  var nome = u.nickname || u.uniqueId || id;
+  var valore = +trova(d, ["diamondCount", "diamond_count", "coins"], 0) || 0;
+  if (!valore) return;
+  var giftId = String(trova(d, ["giftId", "gift_id"], 0) || trova(d, ["name", "giftName"], 0) || "");
+  var conta = +trova(d, ["repeatCount", "repeat_count", "comboCount"], 0) || 1;
+  var tipo = +trova(d, ["giftType", "type"], 0);
+  var chiave = id + "|" + giftId, nuovi;
+  if (tipo === 1 || serie[chiave] !== undefined || conta > 1) {   // regalo a combo: conta solo la differenza
+    var prima = serie[chiave] || 0;
+    nuovi = conta > prima ? conta - prima : (conta < prima ? conta : 0);
+    serie[chiave] = conta;
+    var fine = trova(d, ["repeatEnd", "repeat_end"], 0);
+    if (fine === true || fine === 1) delete serie[chiave];
+  } else nuovi = conta;
+  if (!nuovi) return;
+  var p = dati.u[id] || (dati.u[id] = { id: id, n: nome, a: "", c: 0 });
+  p.n = nome; p.a = avatar(u) || p.a; p.c += valore * nuovi;
+  dati.t = Date.now(); save(); render();
+}
+
+function connect() {
+  var url = "wss://ws.eulerstream.com?uniqueId=" + encodeURIComponent(UTENTE) + (CHIAVE ? "&apiKey=" + encodeURIComponent(CHIAVE) : "");
+  var ws;
+  try { ws = new WebSocket(url); } catch (e) { setTimeout(connect, attesa); return; }
+  ws.onopen = function () { stato = "live collegata"; attesa = 15000; render(); };
+  ws.onclose = function (e) {
+    stato = "non collegato (" + (e.code || "?") + (e.reason ? " " + e.reason : "") + ")"; render();
+    setTimeout(connect, attesa); attesa = Math.min(attesa * 2, 300000);
+  };
+  ws.onerror = function () { try { ws.close(); } catch (x) {} };
+  ws.onmessage = function (e) {
+    var data; try { data = JSON.parse(e.data); } catch (x) { return; }
+    var lista = Array.isArray(data) ? data : (data.messages || data.events || [data]);
+    for (var i = 0; i < lista.length; i++) {
+      var m = lista[i], t = String(m.type || m.event || m.method || (m.common && m.common.method) || "").toLowerCase();
+      if (t.indexOf("gift") >= 0) { try { regalo(m); } catch (x) {} }
+    }
+  };
+}
+
+/* tasti: R = azzera la classifica, D = mostra lo stato del collegamento, T = test */
+document.addEventListener("keydown", function (e) {
+  if (e.key === "r" || e.key === "R") { dati = { t: Date.now(), u: {} }; save(); render(); }
+  if (e.key === "d" || e.key === "D") document.body.classList.toggle("show-debug");
+  if (e.key === "t" || e.key === "T") { regalo({ type: "gift", data: { user: { uniqueId: "test" + Math.floor(Math.random() * 5), nickname: "Spettatore " + Math.floor(Math.random() * 5) }, giftDetails: { diamondCount: 99, giftType: 2 }, repeatCount: 1 } }); }
+});
+
+if (q.get("demo")) { dati = { t: Date.now(), u: { a: { id: "a", n: "MarcoGamer", a: "", c: 1500 }, b: { id: "b", n: "Giuly_04", a: "", c: 620 }, c: { id: "c", n: "Valerio", a: "", c: 299 } } }; }
+render();
+if (!q.get("demo")) connect();
+}
+</script>
+</body>
+</html>
