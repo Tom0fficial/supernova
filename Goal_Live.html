@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Goal live TikTok</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ====== IMPOSTAZIONI (cambia qui) ======
+     TIPO:      "like" oppure "follow"
+     OBIETTIVO: il numero da raggiungere
+     TEMA:      "supernova" oppure "natale"          */
+  :root { --w: 100vw; --h: 100vh; }
+  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+  body { width: var(--w); height: var(--h); font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif; color: #fff; }
+
+  .supernova { --a: #00D6FF; --b: #2F6BFF; --c: #9B5CFF; --glow: 0, 214, 255; --soft: #A8EEFF; }
+  .natale    { --a: #FFE9A8; --b: #F4BE5E; --c: #C98B35; --glow: 255, 186, 90; --soft: #FFE2A6; }
+
+  .wrap { position: absolute; inset: 0; padding: 20px 22px 0 22px; box-sizing: border-box; }
+  .row { display: flex; align-items: baseline; justify-content: space-between; height: 28px; }
+  .count { white-space: nowrap; font-weight: 800; font-size: 26px; letter-spacing: .5px; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+  .count .of { font-weight: 600; font-size: 18px; color: var(--soft); opacity: .85; margin-left: 6px; }
+  .pct { font-weight: 800; font-size: 20px; color: var(--soft); text-shadow: 0 0 10px rgba(var(--glow), .7); }
+  .prize { display: none; align-items: center; gap: 7px; max-width: 58%; font-weight: 800; font-size: 17px;
+           letter-spacing: 1.5px; text-transform: uppercase; color: var(--soft); white-space: nowrap;
+           text-shadow: 0 0 10px rgba(var(--glow), .7); }
+  .prize span { overflow: hidden; text-overflow: ellipsis; }
+  .prize svg { flex: 0 0 auto; filter: drop-shadow(0 0 6px rgba(var(--glow), .9)); }
+  .has-prize .prize { display: flex; }
+  .has-prize .pct { display: none; }
+  .pop { animation: pop .35s ease-out; }
+  @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.12); } 100% { transform: scale(1); } }
+
+  .bar { position: absolute; left: 22px; right: 22px; top: 56px; height: 18px; border-radius: 9px;
+         background: rgba(255,255,255,.10); box-shadow: inset 0 1px 3px rgba(0,0,0,.6); overflow: visible; }
+  .ticks { position: absolute; inset: 0; border-radius: 9px; overflow: hidden;
+           background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), rgba(255,255,255,.18) calc(25% - 1px) 25%); }
+  .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; border-radius: 9px;
+          background: linear-gradient(90deg, var(--a), var(--b) 55%, var(--c));
+          box-shadow: 0 0 12px rgba(var(--glow), .85), 0 0 26px rgba(var(--glow), .45);
+          transition: width .9s cubic-bezier(.2,.8,.2,1); overflow: hidden; }
+  .fill::after { content: ""; position: absolute; top: 0; bottom: 0; width: 60px; left: -60px;
+                 background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);
+                 animation: shine 2.8s linear infinite; }
+  @keyframes shine { to { left: 110%; } }
+  .tip { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
+         background: #fff; box-shadow: 0 0 10px #fff, 0 0 20px rgba(var(--glow), 1); left: 0%;
+         transition: left .9s cubic-bezier(.2,.8,.2,1); }
+  .spark { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #fff; pointer-events: none;
+           box-shadow: 0 0 8px rgba(var(--glow), 1); animation: spark .7s ease-out forwards; }
+  @keyframes spark { to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
+
+  .done .fill { animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 22px rgba(var(--glow), 1), 0 0 44px rgba(var(--glow), .8); } }
+  .done .pct { color: #fff; }
+  .debug { position: absolute; right: 4px; bottom: 2px; font-size: 10px; font-weight: 700; padding: 1px 6px;
+           border-radius: 6px; background: rgba(0,0,0,.7); display: none; }
+  .show-debug .debug { display: block; }
+  .festa .prize { display: none !important; }
+</style>
+</head>
+<body class="natale">
+<div class="wrap" id="wrap">
+  <div class="row">
+    <div class="count" id="count">0<span class="of">/ 0</span></div>
+    <div class="pct" id="pct">0%</div>
+    <div class="prize" id="prize"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12"/><path d="M12 9c-2-4-6-4-6-1.5S9 9 12 9zM12 9c2-4 6-4 6-1.5S15 9 12 9z"/></svg><span id="prizeText"></span></div>
+  </div>
+  <div class="bar" id="bar"><div class="fill" id="fill"></div><div class="ticks"></div><div class="tip" id="tip"></div></div>
+  <div class="debug" id="debug">…</div>
+</div>
+<script>
+/* ====== IMPOSTAZIONI: cambia solo queste righe ====== */
+var TIPO = "like";            // "like" oppure "follow"
+var OBIETTIVO = 20000;         // numero da raggiungere
+var PREMIO = "Sfida a calcio";    // scritta a destra (resta sempre)
+var SCALINO = 0;             // obiettivo a scalini: 10.000, poi 20.000, 30.000... (0 = obiettivo fisso)
+var PARTENZA = 0;               // da che numero parte la barra (es. i follower che hai gia')
+var SOMMA_TRA_LE_LIVE = false;  // false = riparte da PARTENZA a ogni live / true = continua a sommare live dopo live
+/* ===================================================== */
+
+var q = new URLSearchParams(location.search);
+if (q.get("goal")) OBIETTIVO = parseInt(q.get("goal"), 10) || OBIETTIVO;
+if (q.get("tipo")) TIPO = q.get("tipo");
+if (q.get("premio") !== null) PREMIO = q.get("premio");
+var KEY = "live_goal_" + TIPO + "_" + OBIETTIVO;
+if (q.get("tema")) document.body.className = q.get("tema");
+if (q.get("debug")) document.body.classList.add("show-debug");
+function load(k, d) { try { var v = localStorage.getItem(KEY + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
+function save(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch (e) {} }
+var value = load("_v", PARTENZA);
+var lastTotal = load("_lt", 0);                       // ultimo totale like della live (serve a capire quando parte una live nuova)
+if (load("_p", null) !== PARTENZA) { value = PARTENZA; save("_p", PARTENZA); }   // hai cambiato PARTENZA nel file
+if (q.get("demo")) value = parseInt(q.get("demo"), 10) || 0;
+var shown = -1, connected = false;
+
+var el = { count: document.getElementById("count"), pct: document.getElementById("pct"),
+           fill: document.getElementById("fill"), tip: document.getElementById("tip"),
+           bar: document.getElementById("bar"), wrap: document.getElementById("wrap"),
+           debug: document.getElementById("debug") };
+if (PREMIO) { document.getElementById("prizeText").textContent = PREMIO; el.wrap.classList.add("has-prize"); }
+var fmt = { format: function (n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); } };
+function sparks() {
+  var r = el.bar.getBoundingClientRect(), p = SCALINO > 0 ? (festa ? 1 : (value % SCALINO) / SCALINO) : Math.min(value / OBIETTIVO, 1);
+  for (var i = 0; i < 7; i++) {
+    var s = document.createElement("div"); s.className = "spark";
+    s.style.left = (p * r.width - 3) + "px"; s.style.top = "6px";
+    var ang = Math.random() * Math.PI * 2, d = 14 + Math.random() * 22;
+    s.style.setProperty("--dx", Math.cos(ang) * d + "px"); s.style.setProperty("--dy", Math.sin(ang) * d + "px");
+    el.bar.appendChild(s); setTimeout(function (n) { n.remove(); }.bind(null, s), 800);
+  }
+}
+
+var festa = 0, festaTimer = null, scalinoVisto = -1;
+function render() {
+  if (SCALINO > 0) { renderScalini(); return; }
+  var p = Math.min(value / OBIETTIVO, 1);
+  if (value >= OBIETTIVO) {
+    el.count.innerHTML = PREMIO ? "SBLOCCATO!" : "OBIETTIVO RAGGIUNTO!";
+    el.wrap.classList.add("done");
+  } else {
+    el.count.innerHTML = fmt.format(value) + '<span class="of">/ ' + fmt.format(OBIETTIVO) + "</span>";
+    el.wrap.classList.remove("done");
+  }
+  el.pct.textContent = Math.floor(p * 100) + "%";
+  el.fill.style.width = (p * 100) + "%";
+  el.tip.style.left = (p * 100) + "%";
+  if (shown >= 0 && value > shown) {
+    el.count.classList.remove("pop"); void el.count.offsetWidth; el.count.classList.add("pop"); sparks();
+  }
+  shown = value;
+  if (!q.get("demo")) save("_v", value);
+  el.debug.textContent = "@" + UTENTE + " · " + stato + " · " + TIPO;
+}
+
+
+function renderScalini() {
+  var livello = Math.floor(value / SCALINO);              // quanti traguardi superati
+  if (scalinoVisto < 0) scalinoVisto = livello;
+  if (livello > scalinoVisto) {                            // traguardo appena superato: festa per 6 secondi
+    scalinoVisto = livello; festa = livello * SCALINO;
+    clearTimeout(festaTimer); festaTimer = setTimeout(function () { festa = 0; render(); }, 6000);
+  } else if (livello < scalinoVisto) { scalinoVisto = livello; festa = 0; }
+  var p;
+  if (festa) {
+    el.count.innerHTML = "OBIETTIVO RAGGIUNTO!";
+    el.wrap.classList.add("done"); el.wrap.classList.add("festa"); p = 1;
+  } else {
+    var prossimo = (livello + 1) * SCALINO;
+    p = (value - livello * SCALINO) / SCALINO;
+    el.count.innerHTML = fmt.format(value) + '<span class="of">/ ' + fmt.format(prossimo) + "</span>";
+    el.wrap.classList.remove("done"); el.wrap.classList.remove("festa");
+  }
+  el.pct.textContent = Math.floor(p * 100) + "%";
+  el.fill.style.width = (p * 100) + "%";
+  el.tip.style.left = (p * 100) + "%";
+  if (shown >= 0 && value > shown) { el.count.classList.remove("pop"); void el.count.offsetWidth; el.count.classList.add("pop"); sparks(); }
+  shown = value;
+  if (!q.get("demo")) save("_v", value);
+  el.debug.textContent = "@" + UTENTE + " · " + stato + " · like a scalini";
+}
+
+function setValue(v) { value = Math.max(0, v); render(); }
+
+/* ---- collegamento diretto alla live TikTok (servizio Euler Stream, niente programmi sul PC) ---- */
+var UTENTE = (q.get("user") || "tomofficiaal").replace(/^@/, "");
+var CHIAVE = q.get("key") || "";
+var attesa = 5000;
+function tipoDi(m) {
+  var t = m.type || m.event || m.method || (m.common && m.common.method) || (m.data && (m.data.type || (m.data.common && m.data.common.method))) || "";
+  return String(t).toLowerCase();
+}
+function numero(o, nomi, prof) {
+  if (!o || typeof o !== "object" || prof > 4) return null;
+  for (var i = 0; i < nomi.length; i++) { var v = o[nomi[i]]; if (v !== undefined && v !== null && v !== "" && !isNaN(+v)) return +v; }
+  for (var k in o) { if (o[k] && typeof o[k] === "object") { var r = numero(o[k], nomi, prof + 1); if (r !== null) return r; } }
+  return null;
+}
+function gestisci(m) {
+  var ev = tipoDi(m), d = m.data || m;
+  if (ev.indexOf("like") >= 0) {
+    var tot = numero(d, ["totalLikeCount", "totalLikes", "total"], 0);
+    if (tot !== null && tot > 0) {
+      var nuovaLive = lastTotal > 1000 && tot < lastTotal * 0.3;
+      if (nuovaLive) { lastTotal = tot; if (!SOMMA_TRA_LE_LIVE) value = PARTENZA; }
+      else if (tot > lastTotal) { var delta = lastTotal === 0 ? tot : tot - lastTotal; lastTotal = tot; if (TIPO === "like") value += delta; }
+      save("_lt", lastTotal);
+      if (TIPO === "like") setValue(value); else render();
+    } else if (TIPO === "like") {
+      setValue(value + (numero(d, ["likeCount", "count"], 0) || 1));
+    }
+  }
+  if (TIPO === "follow") {
+    var etichetta = JSON.stringify(d).toLowerCase();
+    var isFollow = ev.indexOf("follow") >= 0 ||
+      (ev.indexOf("social") >= 0 && (etichetta.indexOf("follow") >= 0 || +d.action === 1));
+    if (isFollow) setValue(value + 1);
+  }
+}
+var stato = "in attesa della live";
+function connect() {
+  var url = "wss://ws.eulerstream.com?uniqueId=" + encodeURIComponent(UTENTE) + (CHIAVE ? "&apiKey=" + encodeURIComponent(CHIAVE) : "");
+  var ws;
+  try { ws = new WebSocket(url); } catch (e) { setTimeout(connect, attesa); return; }
+  ws.onopen = function () { connected = true; stato = "live collegata"; attesa = 5000; render(); };
+  ws.onclose = function (e) {
+    connected = false; stato = "non collegato (" + (e.code || "?") + (e.reason ? " " + e.reason : "") + ")"; render();
+    setTimeout(connect, attesa); attesa = Math.min(attesa * 2, 60000);
+  };
+  ws.onerror = function () { try { ws.close(); } catch (e) {} };
+  ws.onmessage = function (e) {
+    var data; try { data = JSON.parse(e.data); } catch (x) { return; }
+    var lista = Array.isArray(data) ? data : (data.messages || data.events || [data]);
+    for (var i = 0; i < lista.length; i++) { try { gestisci(lista[i]); } catch (x) {} }
+  };
+}
+
+/* ---- comandi da tastiera (in OBS: tasto destro sulla fonte > Interagisci) ----
+   Freccia su / giu: +1 / -1     Pagina su / giu: +100 / -100
+   R: riparte da PARTENZA     T: test (+ un po')     D: mostra/nasconde stato collegamento */
+document.addEventListener("keydown", function (e) {
+  var k = e.key;
+  if (k === "ArrowUp") setValue(value + 1);
+  else if (k === "ArrowDown") setValue(value - 1);
+  else if (k === "PageUp") setValue(value + 100);
+  else if (k === "PageDown") setValue(value - 100);
+  else if (k === "r" || k === "R") { lastTotal = 0; save("_lt", 0); setValue(PARTENZA); }
+  else if (k === "t" || k === "T") setValue(value + (TIPO === "like" ? (SCALINO > 0 ? Math.ceil(SCALINO / 8) : Math.ceil(OBIETTIVO / 12)) : 1));
+  else if (k === "d" || k === "D") document.body.classList.toggle("show-debug");
+});
+
+render();
+if (!q.get("demo")) connect();
+</script>
+</body>
+</html>
