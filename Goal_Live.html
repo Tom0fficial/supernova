@@ -166,7 +166,7 @@ function setValue(v) { value = Math.max(0, v); render(); }
 /* ---- collegamento diretto alla live TikTok (servizio Euler Stream, niente programmi sul PC) ---- */
 var UTENTE = (q.get("user") || "tomofficiaal").replace(/^@/, "");
 var CHIAVE = q.get("key") || "";
-var attesa = 5000;
+var attesa = 15000;
 function tipoDi(m) {
   var t = m.type || m.event || m.method || (m.common && m.common.method) || (m.data && (m.data.type || (m.data.common && m.data.common.method))) || "";
   return String(t).toLowerCase();
@@ -203,10 +203,10 @@ function connect() {
   var url = "wss://ws.eulerstream.com?uniqueId=" + encodeURIComponent(UTENTE) + (CHIAVE ? "&apiKey=" + encodeURIComponent(CHIAVE) : "");
   var ws;
   try { ws = new WebSocket(url); } catch (e) { setTimeout(connect, attesa); return; }
-  ws.onopen = function () { connected = true; stato = "live collegata"; attesa = 5000; render(); };
+  ws.onopen = function () { connected = true; stato = "live collegata"; attesa = 15000; render(); };
   ws.onclose = function (e) {
     connected = false; stato = "non collegato (" + (e.code || "?") + (e.reason ? " " + e.reason : "") + ")"; render();
-    setTimeout(connect, attesa); attesa = Math.min(attesa * 2, 60000);
+    setTimeout(connect, attesa); attesa = Math.min(attesa * 2, 300000);
   };
   ws.onerror = function () { try { ws.close(); } catch (e) {} };
   ws.onmessage = function (e) {
